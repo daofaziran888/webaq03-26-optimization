@@ -1,5 +1,6 @@
 import { MODULE_BY_KEY } from '@/data/modules'
 import { allRows, listRows, resetRows, saveRows } from '@/data/local-store'
+import { resetRenewalState } from '@/data/renewal-store'
 import type { ActionResult, EntryRow, ModuleMeta, OverviewResult, PageResult } from '@/data/types'
 import { domainFor } from '@/domain'
 
@@ -81,6 +82,10 @@ export function runAction(key: string, id: number, action: string): ActionResult
 
 export function resetModule(key: string): PageResult {
   resetRows(key)
+  // 归档重置必须同时清掉续存清单、受理记录和取件草稿，避免旧清单/受理指针残留。
+  if (key === 'archive') {
+    resetRenewalState()
+  }
   return listEntries(key)
 }
 
